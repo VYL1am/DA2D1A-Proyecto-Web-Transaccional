@@ -72,6 +72,29 @@ CARRITO POR SESIONES(DENTRO TIENE COOKIES QUE LAS CARGA)
 ===========================================================
 ===========================================================
 
+FUNCIONALES
+
+CONSULTAR LISTADO DE LIBROS
+
+DETALLES DEL LIBRO
+
+FILTRAR POR CARACTERISTICAS
+
+COMPRAR LIBROS
+
+RESERVAR LIBROS
+
+CREAR USUARIO PARA PODER COMPRAR
+
+GESTIÓN USUARIOS
+
+LOS CLIENTES PODRÁN MODIFICAR SUS DATOS DE REGISTRO
+
+LOS EMPLEADOS PODRÁN MODIFICAR EL LISTADO DE LIBROS
+
+===========================================================
+===========================================================
+
 NO FUNCIONALES
 
 GENERADOR CONTRASEÑAS AUTOMATICAS
