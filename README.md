@@ -5,136 +5,168 @@ TRABAJO ERNESTO IDEA PRINCIPAL
 
 BIBLIOTECA:
 
-======================================================================
-1. JERARQUÍA DE LIBROS
-======================================================================
+## 1. Jerarquía de libros
 
-Libro (abstracta)
-  - isbn: String
-  - nombre: String
-  - autor: String
-  - editorial: String
-  - sinopsis: String
-  - precio: int
-  - stock: int
-  - favorito: boolean
+### Libro *(abstracta)*
 
-Novela (hereda de Libro)
-  - edicion: String
-  - idiomaOriginal: String
+| Atributo | Tipo |
+|---|---|
+| isbn | String |
+| nombre | String |
+| autor | String |
+| editorial | String |
+| sinopsis | String |
+| precio | int |
+| stock | int |
+| favorito | boolean |
 
-Historieta (abstracta, hereda de Libro)
-  - numeroVolumenes: int
+### Novela *(hereda de Libro)*
 
-Revista (hereda de Libro)
-  - tematica: String
-  - periodicidad: Periodicidad
+| Atributo | Tipo |
+|---|---|
+| edicion | String |
+| idiomaOriginal | String |
 
-Comic (hereda de Historieta)
-  - universo: Universo
+### Historieta *(abstracta, hereda de Libro)*
 
-Manga (hereda de Historieta)
-  - generoManga: GeneroManga
+| Atributo | Tipo |
+|---|---|
+| numeroVolumenes | int |
 
-----------------------------------------------------------------------
-Árbol de herencia:
+### Revista *(hereda de Libro)*
 
-  Libro
-   |-- Novela
-   |-- Historieta
-   |     |-- Comic
-   |     `-- Manga
-   `-- Revista
+| Atributo | Tipo |
+|---|---|
+| tematica | String |
+| periodicidad | Periodicidad |
 
-======================================================================
-2. ENUMERACIONES
-======================================================================
+### Comic *(hereda de Historieta)*
 
-<<enumeration>> Periodicidad
-  - SEMANAL
-  - QUINCENAL
-  - MENSUAL
-  - ANUAL
+| Atributo | Tipo |
+|---|---|
+| universo | Universo |
 
-<<enumeration>> Universo
-  - MARVEL
-  - DC
-  - INDEPENDIENTES
+### Manga *(hereda de Historieta)*
 
-<<enumeration>> GeneroManga
-  - ACCIÓN
-  - ISEKAI
-  - MECHA
-  - TERROR
-  - ROMANCE
+| Atributo | Tipo |
+|---|---|
+| generoManga | GeneroManga |
 
-<<enumeration>> EstadoReserva
-  - PENDIENTE
-  - CANCELADA
-  - DISPONIBLE
-  - COMPLETADA
-  - CADUCADA
+### Árbol de herencia
 
-======================================================================
-3. USUARIOS
-======================================================================
+```
+Libro
+├── Novela
+├── Historieta
+│   ├── Comic
+│   └── Manga
+└── Revista
+```
 
-Cliente
-  - nombreCompleto: String
-  - correoElectronico: String
-  - telefono: String
-  - contraseña: String
-  - direccion: String
+## 2. Enumeraciones
 
-Empleado
-  - id: String
-  - contraseña: String
-  - nombreCompleto: String
+### Periodicidad
 
-======================================================================
-4. CARRITO
-======================================================================
+- SEMANAL
+- QUINCENAL
+- MENSUAL
+- ANUAL
 
-Carrito
-  - fecha: Date
-  - lineaCarrito: HashMap<String, LineaCarrito>
+### Universo
 
-LineaCarrito
-  - libro: Cantidad
-  - cantidad: int
+- MARVEL
+- DC
+- INDEPENDIENTES
 
-Relación: Carrito -> LineaCarrito
+### GeneroManga
 
-======================================================================
-5. COMPRA
-======================================================================
+- ACCIÓN
+- ISEKAI
+- MECHA
+- TERROR
+- ROMANCE
 
-Compra
-  - idCompra: String
-  - fecha: Date
-  - total: double
-  - estado: String
+### EstadoReserva
 
-LineaCompra
-  - cantidad: int
-  - precioUnitario: double
+- PENDIENTE
+- CANCELADA
+- DISPONIBLE
+- COMPLETADA
+- CADUCADA
 
-Relación: Compra -> LineaCompra
+## 3. Usuarios
 
-======================================================================
-6. RESERVA
-======================================================================
+### Cliente
 
-Reserva
-  - idReserva: String
-  - cliente: Cliente
-  - libro: Libro
-  - fechaReserva: Date
-  - fechaLimite: Date
-  - fechaDisponible: Date
-  - estado: EstadoReserva
+| Atributo | Tipo |
+|---|---|
+| nombreCompleto | String |
+| correoElectronico | String |
+| telefono | String |
+| contraseña | String |
+| direccion | String |
 
-Relación: Reserva -> EstadoReserva
+### Empleado
+
+| Atributo | Tipo |
+|---|---|
+| id | String |
+| contraseña | String |
+| nombreCompleto | String |
+
+## 4. Carrito
+
+### Carrito
+
+| Atributo | Tipo |
+|---|---|
+| fecha | Date |
+| lineaCarrito | HashMap\<String, LineaCarrito\> |
+
+### LineaCarrito
+
+| Atributo | Tipo |
+|---|---|
+| libro | Cantidad |
+| cantidad | int |
+
+**Relación:** Carrito → LineaCarrito
+
+## 5. Compra
+
+### Compra
+
+| Atributo | Tipo |
+|---|---|
+| idCompra | String |
+| fecha | Date |
+| total | double |
+| estado | String |
+
+### LineaCompra
+
+| Atributo | Tipo |
+|---|---|
+| cantidad | int |
+| precioUnitario | double |
+
+**Relación:** Compra → LineaCompra
+
+## 6. Reserva
+
+### Reserva
+
+| Atributo | Tipo |
+|---|---|
+| idReserva | String |
+| cliente | Cliente |
+| libro | Libro |
+| fechaReserva | Date |
+| fechaLimite | Date |
+| fechaDisponible | Date |
+| estado | EstadoReserva |
+
+**Relación:** Reserva → EstadoReserva
 
 ===========================================================
 
