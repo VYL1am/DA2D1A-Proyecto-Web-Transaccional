@@ -1,17 +1,21 @@
 # Opciones óptimas para Hito 2: Creación BBDD y Configuración
-Ajustado al diseño del PDF del curso (ENUM directamente en la tabla libro).
+**Alineado exactamente con el PDF del curso** - `autor` es un atributo String en Libro, no clase separada.
 
 ---
 
-## 🎯 Enfoque alineado con el PDF del curso
+## 🎯 Enfoque exacto según PDF del curso
 
-El PDF del curso muestra un diseño más sencillo con **ENUM directamente en la tabla `libo`**, sin tablas separadas de género o herencia JPA compleja. Este es el enfoque **"clásico"** que el profesor espera ver en el Hito 2.
+El PDF muestra un diseño **plano y directo** para el Hito 2:
+
+- `autor` = **String** (atributo simple en Libro)
+- Sin tabla `AUTOR` separada
+- Sin relación Many-to-Many
+- ENUM directo en tabla `libro` para `tipo`
+- ISBN como Primary Key
 
 ---
 
-## 1. **Script SQL Inicial (según diseño PDF)**
-
-Este es el script exacto que elPDF muestra, adaptado a la base MariaDB:
+## 1. **Script SQL Inicial (exacto según PDF)**
 
 ```sql
 CREATE DATABASE IF NOT EXISTS alejandria;
@@ -29,12 +33,12 @@ CREATE TABLE USUARIO (
     FECHA_REGISTRO DATE DEFAULT CURRENT_DATE
 );
 
--- Tabla principal LIBRO - CON ENUM PARA TIPO (según PDF)
+-- Tabla principal LIBRO - EXACTO SEGÚN PDF
 CREATE TABLE LIBRO (
     isbn              VARCHAR(20)    NOT NULL,
     tipo              ENUM('NOVELA','COMIC','MANGA','REVISTA') NOT NULL,
     nombre            VARCHAR(200)   NOT NULL,
-    autor             VARCHAR(150)   NOT NULL,
+    autor             VARCHAR(150)   NOT NULL,    -- ← SOLO STRING, no FK
     editorial         VARCHAR(100)   NOT NULL,
     sinopsis          TEXT,
     precio            DECIMAL(8,2)   NOT NULL,
@@ -42,21 +46,6 @@ CREATE TABLE LIBRO (
     favorito          BOOLEAN        NOT NULL DEFAULT FALSE,
     portada           VARCHAR(255),
     PRIMARY KEY (isbn)
-);
-
--- Tabla AUTOR (para relación Many-to-Many)
-CREATE TABLE AUTOR (
-    ID INT PRIMARY KEY AUTO_INCREMENT,
-    NOMBRE VARCHAR(150) NOT NULL
-);
-
--- Tabla intermedia LIBRO_AUTOR (Muchos a Muchos)
-CREATE TABLE LIBRO_AUTOR (
-    LIBRO_ISBN VARCHAR(20),
-    AUTOR_ID   INT,
-    PRIMARY KEY (LIBRO_ISBN, AUTOR_ID),
-    FOREIGN KEY (LIBRO_ISBN) REFERENCES LIBRO(isbn),
-    FOREIGN KEY (AUTOR_ID) REFERENCES AUTOR(ID)
 );
 
 -- Tabla COMPRA (transaccional - núcleo de la tienda)
@@ -83,41 +72,13 @@ CREATE TABLE LINEA_COMPRA (
 
 ---
 
-## 2. **Características de este diseño**
-
-### Ventajas (por qué el PDF lo usa):
-
-| Característica | Beneficio |
-|----------------|------------|
-| **ENUM `tipo` en la tabla `libro`** | Sencillo, directo, fácil de entender para un hito introductorio |
-| **ISBN como Primary Key** | Identificador natural para libros, muy usado en librerías |
-| **Sin herencia JPA compleja** | Más fácil de mapear al principio, se centra en los conceptos básicos |
-| **ENUM en `usuario.tipo`** | Tipos de usuario claros (CLIENTE/TRABAJADOR) |
-| **Decimals para precios** | `DECIMAL(8,2)` es el tipo correcto para dinero en BD |
-
-### Desventajas (limitaciones para proyectos futuros):
-
-- Los ENUMs son **diffíciles de cambiar** después (hay que alterar la tabla)
-- No hay normalización de géneros (todos los strings repetidos)
-- No se pueden añadir nuevos tipos sin `ALTER TABLE`
-- El modelo no escala tan bien como el enfoque con tablas separadas
-
----
-
-## 3. **Entidades Java correspondientes**
-
-Como el SQL usa ENUMs directamente, las entidades Java son más simples:
+## 2. **Entidades Java (simples, sin relaciones complejas)**
 
 ### Entidad `Libro.java`:
 
 ```java
 @Entity
 @Table(name = "LIBRO")
-@NamedNativeQuery(
-    name = "Libro.findAllOrderByType",
-    query = "SELECT * FROM LIBRO ORDER BY FIELD(tipo, 'NOVELA', 'COMIC', 'MANGA', 'REVISTA')",
-    resultClass = Libro.class
-)
 public class Libro {
     
     @Id
@@ -132,13 +93,13 @@ public class Libro {
     private String nombre;
     
     @Column(name = "autor", length = 150, nullable = false)
-    private String autor;
+    private String autor;        // ← SOLO STRING, como en el PDF
     
     @Column(name = "editorial", length = 100, nullable = false)
     private String editorial;
     
-    @Column(name = "sinopis", columnDefinition = "TEXT")
-    private String sinonis;
+    @Column(name = "sinopsis", columnDefinition = "TEXT")
+    private String sinopsis;
     
     @Column(name = "precio", nullable = false, precision = 8, scale = 2)
     private double precio;
@@ -154,7 +115,6 @@ public class Libro {
     
     // Getters, setters, constructores...
     
-    // Enum anidado o importado
     public enum TipoLibro {
         NOVELA, COMIC, MANGA, REVISTA
     }
@@ -198,26 +158,6 @@ public class Usuario {
     public enum TipoUsuario {
         CLIENTE, TRABAJADOR
     }
-}
-```
-
-### Entidad `Autor.java`:
-
-```java
-@Entity
-@Table(name = "AUTOR")
-public class Autor {
-    
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-    
-    @Column(name = "NOMBRE", length = 150, nullable = false, unique = true)
-    private String nombre;
-    
-    // Getters, setters, constructores...
-    
-    @ManyToMany(mappedBy = "autores")
-    private Set<Libro> libros = new HashSet<>();
 }
 ```
 
@@ -286,27 +226,52 @@ public class LineaCompra {
 
 ---
 
-## 4. **Resumen comparativo**
+## 3. **Por qué este diseño es el correcto para Hito 2**
 
-| Enfoque | Cuándo usarlo |
-|---------|---------------|
-| **ENUM directo en tabla** (PDF/Hito 2) | **Primer hito, proyectos sencillos, profesorado que espera este patrón.** Fácil de implementar, entiende el profesor. |
-| **Tabla de géneros separada + @ManyToMany** | Proyectos más grandes, se necesita normalizar géneros, se van a añadir muchos géneros nuevos. |
-| **Herencia JPA (SINGLE_TABLE/JOINED)** | Cuando el modelo de dominio tiene sub-tipos con comportamientos diferentes (lo que veríamos en Hito 3 o 4). |
+| Característica del PDF | Implementación en Hito 2 |
+|------------------------|--------------------------|
+| `autor` = String | `private String autor;` en Libro |
+| `tipo` = ENUM | `@Enumerated(EnumType.STRING) TipoLibro tipo;` |
+| `isbn` = PK | `@Id @Column(name="isbn") String isbn;` |
+| `precio` = DECIMAL(8,2) | `@Column(precision=8, scale=2) double precio;` |
+| Sin tabla autor | No crear entidad Autor ni tabla AUTOR |
+| Sin relación libro-autor | No usar @ManyToMany, @JoinTable |
 
 ---
 
-## 5. **Plan de acción actualizado para Hito 2**
+## 4. **Resumen: Lo que NO hacer (errores comunes)**
 
-1. **📄 Ejecutar script SQL** anterior en MariaDB (crea BD con ENUMs directos)
-2. **🐍 Crear entidades Java** con `@Enumerated(EnumType.STRING)` para los ENUMs
-3. **⚙️ Configurar hibernate.cfg.xml** con `hbm2ddl.auto=update`
-4. **🔑 Insertar datos de prueba** con los valores de ENUM válidos:
-   - `tipo`: 'NOVELA', 'COMIC', 'MANGA', 'REVISTA'
-   - `usuario.tipo`: 'CLIENTE', 'TRABAJADOR'
-   - `compra.estado`: 'PENDIENTE', 'COMPLETADO', 'CANCELADO'
-5. **🧪 Probar la aplicación** insertando libros con diferentes tipos
+| ❌ Error común | ✅ Lo correcto (según PDF) |
+|---------------|--------------------------|
+| Crear entidad `Autor` | No existe, es solo String en Libro |
+| Tabla `AUTOR` separada | No crear |
+| Relación `@ManyToMany` Libro-Autor | No usar |
+| Herencia JPA compleja | No necesaria para Hito 2 |
+| Tabla `GENERO` separada | No existe en PDF |
 
-Este enfoque **alinea perfectamente** con lo que el PDF del curso muestra y será lo que el profesor espera ver en el Hito 2. Es el camino más corto para tener un proyecto funcional y aprobado.
+---
 
-¿Necesitas que te ayude a crear el archivo `hibernate.cfg.xml` con la configuración exacta para que reconozca los ENUMs, o tienes todo bajo control?
+## 5. **Plan de acción para Hito 2 (versión final PDF)**
+
+1. **📄 Ejecutar script SQL** en MariaDB (crea tablas exactas del PDF)
+2. **🐍 Crear 4 entidades Java**: `Usuario`, `Libro`, `Compra`, `LineaCompra`
+3. **🔑 Usar `@Enumerated(EnumType.STRING)`** para `tipo`, `usuario.tipo`, `compra.estado`
+4. **⚙️ Configurar `hibernate.cfg.xml`** con `hbm2ddl.auto=update`
+5. **🧪 Probar** insertando libros con tipos válidos: 'NOVELA', 'COMIC', 'MANGA', 'REVISTA'
+
+---
+
+## 6. **Datos de prueba válidos**
+
+```sql
+-- Insertar libros de prueba (usando los ENUMs exactos)
+INSERT INTO LIBRO (isbn, tipo, nombre, autor, editorial, precio, stock, favorito) VALUES
+('9788497591234', 'NOVELA', 'Cien años de soledad', 'Gabriel García Márquez', 'Debolsillo', 12.95, 50, true),
+('9788408123456', 'COMIC', 'Batman: Year One', 'Frank Miller', 'ECC Ediciones', 24.90, 25, false),
+('9788467912345', 'MANGA', 'Attack on Titan 1', 'Hajime Isayama', 'Norma Editorial', 8.50, 30, true),
+('9788412345678', 'REVISTA', 'National Geographic Enero 2025', 'Varios', 'RBA Revistas', 5.95, 100, false);
+```
+
+---
+
+Este diseño **coincide exactamente** con lo que muestra el PDF del curso para el Hito 2. Es simple, directo, y es lo que el profesor espera ver. No hay clases `Autor` ni relaciones complejas - solo 4 entidades principales con `autor` como String en `Libro`.
