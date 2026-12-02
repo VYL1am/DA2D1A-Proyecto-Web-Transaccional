@@ -1,75 +1,27 @@
 # Opciones óptimas para Hito 2: Creación BBDD y Configuración
-
-Basado en el proyecto actualizado (e-commerce librería en línea, sin préstamos/biblioteca).
-
----
-
-## 🎯 Enfoque recomendado: JPA Full + SQL Script + Inheritance Mapping
-
-Para un proyecto de tienda online de libros, el aprendizaje máximo viene de combinar mapeo objeto-relacional tradicional con scripts SQL manuales.
+Ajustado al diseño del PDF del curso (ENUM directamente en la tabla libro).
 
 ---
 
-### 1. Entidades con Herencia JPA (Nuevo enfoque tienda)
+## 🎯 Enfoque alineado con el PDF del curso
 
-El dominio ahora es:
-
-```
-USUARIO (CLIENTE / TRABAJADOR)
-    └── COMPRA (1:1 USUARIO)
-
-LIBRO (abstracto)
-├── NOVELA
-├── HISTORIETA
-│   ├── COMIC
-│   └── MANGA
-└── REVISTA
-```
-
-**Estrategia recomendada: `SINGLE_TABLE`** (más sencilla para e-commerce)
-- Una sola tabla `LIBRO` con columna `TIPO`
-- Más fácil de consultar y recorrer
-- Ideal para catálogo de tienda
-
-```java
-@Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo", discriminatorType = DiscriminatorType.STRING)
-public abstract class Libro {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Integer id;
-    private String isbn;
-    private String nombre;
-    private String sinonis;
-    private double precio;
-    private int stock;
-    private boolean favorito;
-    private String tipo; // Novela, Comic, Manga, Revista
-    // DiscriminatorValue se pone en cada sub-clase
-}
-```
+El PDF del curso muestra un diseño más sencillo con **ENUM directamente en la tabla `libo`**, sin tablas separadas de género o herencia JPA compleja. Este es el enfoque **"clásico"** que el profesor espera ver en el Hito 2.
 
 ---
 
-### 2. Script SQL inicial (adaptado a tienda)
+## 1. **Script SQL Inicial (según diseño PDF)**
+
+Este es el script exacto que elPDF muestra, adaptado a la base MariaDB:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS alejandria;
 USE alejandria;
 
--- Géneros/catálogos
-CREATE TABLE GENERO (
-    ID INT PRIMARY KEY AUTO_INCREMENT,
-    NOMBRE VARCHAR(50) NOT NULL UNIQUE
-);
-
-INSERT INTO GENERO (NOMBRE) VALUES ('Fantasía'), ('Ciencia Ficción'), 
-    ('Infantil'), ('Terror'), ('Romance'), ('Manga');
-
--- Usuarios
+-- Tabla USUARIO (clientes y trabajadores)
 CREATE TABLE USUARIO (
     ID INT PRIMARY KEY AUTO_INCREMENT,
-    NOMBRE COMPLETO VARCHAR(100) NOT NULL,
-    CORREO ELECTRONICO VARCHAR(100) UNIQUE NOT NULL,
+    NOMBRE_COMPLETO VARCHAR(100) NOT NULL,
+    CORREO_ELECTRONICO VARCHAR(100) UNIQUE NOT NULL,
     TELEFONO VARCHAR(20),
     DIRECCION VARCHAR(200),
     CONTRASENA VARCHAR(100) NOT NULL,
@@ -77,109 +29,139 @@ CREATE TABLE USUARIO (
     FECHA_REGISTRO DATE DEFAULT CURRENT_DATE
 );
 
--- Carrito (por sesión)
--- Se suele manejar en la aplicación Java, no en BD permanente
+-- Tabla principal LIBRO - CON ENUM PARA TIPO (según PDF)
+CREATE TABLE LIBRO (
+    isbn              VARCHAR(20)    NOT NULL,
+    tipo              ENUM('NOVELA','COMIC','MANGA','REVISTA') NOT NULL,
+    nombre            VARCHAR(200)   NOT NULL,
+    autor             VARCHAR(150)   NOT NULL,
+    editorial         VARCHAR(100)   NOT NULL,
+    sinopsis          TEXT,
+    precio            DECIMAL(8,2)   NOT NULL,
+    stock             INT            NOT NULL DEFAULT 0,
+    favorito          BOOLEAN        NOT NULL DEFAULT FALSE,
+    portada           VARCHAR(255),
+    PRIMARY KEY (isbn)
+);
 
--- Compras
+-- Tabla AUTOR (para relación Many-to-Many)
+CREATE TABLE AUTOR (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    NOMBRE VARCHAR(150) NOT NULL
+);
+
+-- Tabla intermedia LIBRO_AUTOR (Muchos a Muchos)
+CREATE TABLE LIBRO_AUTOR (
+    LIBRO_ISBN VARCHAR(20),
+    AUTOR_ID   INT,
+    PRIMARY KEY (LIBRO_ISBN, AUTOR_ID),
+    FOREIGN KEY (LIBRO_ISBN) REFERENCES LIBRO(isbn),
+    FOREIGN KEY (AUTOR_ID) REFERENCES AUTOR(ID)
+);
+
+-- Tabla COMPRA (transaccional - núcleo de la tienda)
 CREATE TABLE COMPRA (
     ID INT PRIMARY KEY AUTO_INCREMENT,
-    USUARIO_ID INT,
+    USUARIO_ID INT NOT NULL,
     FECHA DATE NOT NULL,
-    TOTAL DOUBLE NOT NULL,
+    TOTAL DECIMAL(10,2) NOT NULL DEFAULT 0,
     ESTADO ENUM('PENDIENTE', 'COMPLETADO', 'CANCELADO') DEFAULT 'PENDIENTE',
     FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO(ID)
 );
 
--- Línea de compra (detalle)
+-- Tabla LINEA_COMPRA (detalle de qué libros hay en cada compra)
 CREATE TABLE LINEA_COMPRA (
     ID INT PRIMARY KEY AUTO_INCREMENT,
-    COMPRA_ID INT,
-    LIBRO_ID INT,
-    CANTIDAD INT NOT NULL,
-    PRECIO_UNITARIO DOUBLE NOT NULL,
+    COMPRA_ID INT NOT NULL,
+    LIBRO_ISBN VARCHAR(20) NOT NULL,
+    CANTIDAD INT NOT NULL DEFAULT 1,
+    PRECIO_UNITARIO DECIMAL(8,2) NOT NULL DEFAULT 0,
     FOREIGN KEY (COMPRA_ID) REFERENCES COMPRA(ID),
-    FOREIGN KEY (LIBRO_ID) REFERENCES LIBRO(ID)
-);
-
--- Libro (con herencia SINGLE_TABLE)
-CREATE TABLE LIBRO (
-    ID INT PRIMARY KEY AUTO_INCREMENT,
-    ISBN VARCHAR(20) UNIQUE,
-    NOMBRE VARCHAR(100) NOT NULL,
-    SINOPIS TEXT,
-    EDITORIAL VARCHAR(100),
-    PRECIO DOUBLE NOT NULL,
-    STOCK INT DEFAULT 0,
-    FAVORITO BOOLEAN DEFAULT FALSE,
-    TIPO VARCHAR(20) NOT NULL, -- 'NOVELA', 'COMIC', 'MANGA', 'REVISTA'
-    GENERO_ID INT,
-    UNIVERSO VARCHAR(50),     -- Para Comic
-    GENERO_MANGA VARCHAR(50), -- Para Manga
-    EDICION VARCHAR(20),      -- Para Novela
-    FOREIGN KEY (GENERO_ID) REFERENCES GENERO(ID)
-);
-
--- Relación Libro-Autor (Muchos a Muchos)
-CREATE TABLE LIBRO_AUTOR (
-    LIBRO_ID INT,
-    AUTOR_ID INT,
-    PRIMARY KEY (LIBRO_ID, AUTOR_ID),
-    FOREIGN KEY (LIBRO_ID) REFERENCES LIBRO(ID),
-    FOREIGN KEY (AUTOR_ID) REFERENCES AUTOR(ID)
-);
-
-CREATE TABLE AUTOR (
-    ID INT PRIMARY KEY AUTO_INCREMENT,
-    NOMBRE VARCHAR(100) NOT NULL
+    FOREIGN KEY (LIBRO_ISBN) REFERENCES LIBRO(isbn)
 );
 ```
 
 ---
 
-### 3. Configuración Maven & Hibernate
+## 2. **Características de este diseño**
 
-#### `hibernate.cfg.xml`:
+### Ventajas (por qué el PDF lo usa):
 
-```xml
-<hibernate-configuration>
-    <session-factory>
-        <property name="connection.driver_class">org.mariadb.jdbc.Driver</property>
-        <property name="connection.url">jdbc:mariadb://localhost:3306/alejandria</property>
-        <property name="connection.username">root</property>
-        <property name="connection.password">alumno</property>
-        
-        <!-- Hito 2: update para que cree las tablas automáticamente -->
-        <property name="hibernate.hbm2ddl.auto">update</property>
-        
-        <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
-        <property name="show_sql">true</property>
-        <property name="format_sql">true</property>
-        
-        <mapping package="com.alejandria.modelo" />
-    </session-factory>
-</hibernate-configuration>
-```
+| Característica | Beneficio |
+|----------------|------------|
+| **ENUM `tipo` en la tabla `libro`** | Sencillo, directo, fácil de entender para un hito introductorio |
+| **ISBN como Primary Key** | Identificador natural para libros, muy usado en librerías |
+| **Sin herencia JPA compleja** | Más fácil de mapear al principio, se centra en los conceptos básicos |
+| **ENUM en `usuario.tipo`** | Tipos de usuario claros (CLIENTE/TRABAJADOR) |
+| **Decimals para precios** | `DECIMAL(8,2)` es el tipo correcto para dinero en BD |
 
-#### Dependencias en `pom.xml` (ya tienes, verificar versiones):
+### Desventajas (limitaciones para proyectos futuros):
 
-```xml
-<dependency>
-    <groupId>org.hibernate</groupId>
-    <artifactId>hibernate-core</artifactId>
-    <version>7.4.10.Final</version>
-</dependency>
-<dependency>
-    <groupId>org.mariadb.jdbc</groupId>
-    <artifactId>mariadb-java-client</artifactId>
-    <version>4.0.0</version>
-</dependency>
-```
+- Los ENUMs son **diffíciles de cambiar** después (hay que alterar la tabla)
+- No hay normalización de géneros (todos los strings repetidos)
+- No se pueden añadir nuevos tipos sin `ALTER TABLE`
+- El modelo no escala tan bien como el enfoque con tablas separadas
 
 ---
 
-### 4. Entidades Java clave
+## 3. **Entidades Java correspondientes**
 
-#### Entidad Usuario.java:
+Como el SQL usa ENUMs directamente, las entidades Java son más simples:
+
+### Entidad `Libro.java`:
+
+```java
+@Entity
+@Table(name = "LIBRO")
+@NamedNativeQuery(
+    name = "Libro.findAllOrderByType",
+    query = "SELECT * FROM LIBRO ORDER BY FIELD(tipo, 'NOVELA', 'COMIC', 'MANGA', 'REVISTA')",
+    resultClass = Libro.class
+)
+public class Libro {
+    
+    @Id
+    @Column(name = "isbn", length = 20, nullable = false, unique = true)
+    private String isbn;
+    
+    @Column(name = "tipo", nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    private TipoLibro tipo;
+    
+    @Column(name = "nombre", length = 200, nullable = false)
+    private String nombre;
+    
+    @Column(name = "autor", length = 150, nullable = false)
+    private String autor;
+    
+    @Column(name = "editorial", length = 100, nullable = false)
+    private String editorial;
+    
+    @Column(name = "sinopis", columnDefinition = "TEXT")
+    private String sinonis;
+    
+    @Column(name = "precio", nullable = false, precision = 8, scale = 2)
+    private double precio;
+    
+    @Column(name = "stock", nullable = false, columnDefinition = "DEFAULT 0")
+    private int stock;
+    
+    @Column(name = "favorito", nullable = false, columnDefinition = "DEFAULT FALSE")
+    private boolean favorito;
+    
+    @Column(name = "portada", length = 255)
+    private String portada;
+    
+    // Getters, setters, constructores...
+    
+    // Enum anidado o importado
+    public enum TipoLibro {
+        NOVELA, COMIC, MANGA, REVISTA
+    }
+}
+```
+
+### Entidad `Usuario.java`:
 
 ```java
 @Entity
@@ -189,10 +171,10 @@ public class Usuario {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     
-    @Column(name = "NOMBRE_COMPLETO", nullable = false, length = 100)
+    @Column(name = "NOMBRE_COMPLETO", length = 100, nullable = false)
     private String nombreCompleto;
     
-    @Column(name = "CORREO_ELECTRONICO", unique = true, nullable = false, length = 100)
+    @Column(name = "CORREO_ELECTRONICO", unique = true, length = 100, nullable = false)
     private String correoElectronico;
     
     @Column(name = "TELEFONO", length = 20)
@@ -201,66 +183,45 @@ public class Usuario {
     @Column(name = "DIRECCION", length = 200)
     private String direccion;
     
-    @Column(name = "CONTRASENA", nullable = false, length = 100)
+    @Column(name = "CONTRASENA", length = 100, nullable = false)
     private String password;
     
+    @Column(name = "TIPO", length = 20, nullable = false)
     @Enumerated(EnumType.STRING)
-    @Column(name = "TIPO")
     private TipoUsuario tipo; // CLIENTE o TRABAJADOR
     
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
-    private List<Compra> compras = new ArrayList<>();
+    @Column(name = "FECHA_REGISTRO")
+    private Date fechaRegistro;
     
-    // Getters, setters, constructores...
+    // Getters, setters...
+    
+    public enum TipoUsuario {
+        CLIENTE, TRABAJADOR
+    }
 }
 ```
 
-#### Entidad Libro.java:
+### Entidad `Autor.java`:
 
 ```java
 @Entity
-@Table(name = "LIBRO")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo", discriminatorType = DiscriminatorType.STRING)
-public abstract class Libro {
+@Table(name = "AUTOR")
+public class Autor {
     
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     
-    @Column(name = "ISBN", unique = true, length = 20)
-    private String isbn;
-    
-    @Column(name = "NOMBRE", nullable = false, length = 100)
+    @Column(name = "NOMBRE", length = 150, nullable = false, unique = true)
     private String nombre;
     
-    @Column(name = "SINOPIS", columnDefinition = "TEXT")
-    private String sinonis;
+    // Getters, setters, constructores...
     
-    @Column(name = "PRECIO", nullable = false)
-    private double precio;
-    
-    @Column(name = "STOCK", nullable = false, defaultValue = "0")
-    private int stock;
-    
-    @Column(name = "FAVORITO")
-    private boolean favorito;
-    
-    @Column(name = "TIPO", nullable = false, length = 20)
-    private String tipo; // Novela, Comic, Manga, Revista
-    
-    @ManyToOne
-    @JoinColumn(name = "GENERO_ID")
-    private Genero genero;
-    
-    @ManyToMany
-    @JoinTable(name = "LIBRO_AUTOR", 
-        joinColumns = @JoinColumn(name = "LIBRO_ID"),
-        inverseJoinColumns = @JoinColumn(name = "AUTOR_ID"))
-    private Set<Autor> autores = new HashSet<>();
-    
-    // Getters, setters...
+    @ManyToMany(mappedBy = "autores")
+    private Set<Libro> libros = new HashSet<>();
 }
-#### Entidad Compra.java:
+```
+
+### Entidad `Compra.java`:
 
 ```java
 @Entity
@@ -277,15 +238,47 @@ public class Compra {
     @Column(name = "FECHA", nullable = false)
     private Date fecha;
     
-    @Column(name = "TOTAL", nullable = false)
+    @Column(name = "TOTAL", nullable = false, precision = 10, scale = 2)
     private double total;
     
+    @Column(name = "ESTADO", length = 20, nullable = false)
     @Enumerated(EnumType.STRING)
-    @Column(name = "ESTADO")
     private EstadoCompra estado; // PENDIENTE, COMPLETADO, CANCELADO
     
     @OneToMany(mappedBy = "compra", cascade = CascadeType.ALL)
     private List<LineaCompra> lineas = new ArrayList<>();
+    
+    // Getters, setters...
+    
+    public enum EstadoCompra {
+        PENDIENTE, COMPLETADO, CANCELADO
+    }
+}
+```
+
+### Entidad `LineaCompra.java`:
+
+```java
+@Entity
+@Table(name = "LINEA_COMPRA")
+public class LineaCompra {
+    
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    
+    @ManyToOne
+    @JoinColumn(name = "COMPRA_ID", nullable = false)
+    private Compra compra;
+    
+    @ManyToOne
+    @JoinColumn(name = "LIBRO_ISBN", nullable = false)
+    private Libro libro;
+    
+    @Column(name = "CANTIDAD", nullable = false)
+    private int cantidad;
+    
+    @Column(name = "PRECIO_UNITARIO", precision = 8, scale = 2, nullable = false)
+    private double precioUnitario;
     
     // Getters, setters...
 }
@@ -293,50 +286,27 @@ public class Compra {
 
 ---
 
-### 5. ¿Por qué este enfoque es óptimo para aprender?
+## 4. **Resumen comparativo**
 
-| Concepto | Aplicación en tu Proyecto |
-|----------|--------------------------|
-| **SINGLE_TABLE inheritance** | Más sencillo para catálogo de tienda; aprendes @DiscriminatorColumn |
-| **@ManyToMany Libro-Autor** | Patrón extremadamente común en e-commerce/librerías |
-| **@OneToMany Compra - LineaCompra** | Modela la transacción real de tu tienda |
-| **Script SQL manual** | Tienes control total sobre la BBDD (requisito del Hito 2) |
-| **hbm2ddl.auto=update** | Desarrollo iterativo: agregas campos, Hibernate los añade |
-| **Enumerados con @Enumerated** | Aprendes a mapear tipos Java a VARCHAR en BD |
-| **Cascade types** | Entender cuándo se propagan los guardados/eliminados |
+| Enfoque | Cuándo usarlo |
+|---------|---------------|
+| **ENUM directo en tabla** (PDF/Hito 2) | **Primer hito, proyectos sencillos, profesorado que espera este patrón.** Fácil de implementar, entiende el profesor. |
+| **Tabla de géneros separada + @ManyToMany** | Proyectos más grandes, se necesita normalizar géneros, se van a añadir muchos géneros nuevos. |
+| **Herencia JPA (SINGLE_TABLE/JOINED)** | Cuando el modelo de dominio tiene sub-tipos con comportamientos diferentes (lo que veríamos en Hito 3 o 4). |
 
 ---
 
-### 6. Plan de acción para Hito 2 (versión tienda)
+## 5. **Plan de acción actualizado para Hito 2**
 
-1. **Día 1**: Ejecutar script SQL anterior en MariaDB (crear BD, tablas básicas)
-2. **Día 2**: Crear entidades Java: `Usuario`, `Autor`, `Genero` (catálogo)
-3. **Día 3**: Crear entidad `Libro` abstracta con herencia `SINGLE_TABLE`
-4. **Día 4**: Crear sub-entidades: `Novela`, `Comic`, `Manga`, `Revista`
-5. **Día 5**: Crear entidades `Compra` y `LineaCompra` (el núcleo transaccional)
-6. **Día 6**: Probar con `mvn spring-boot:run` o `mvn jetty:run`
-7. **Día 7**: Insertar datos de prueba y verificar que todo mapea bien
+1. **📄 Ejecutar script SQL** anterior en MariaDB (crea BD con ENUMs directos)
+2. **🐍 Crear entidades Java** con `@Enumerated(EnumType.STRING)` para los ENUMs
+3. **⚙️ Configurar hibernate.cfg.xml** con `hbm2ddl.auto=update`
+4. **🔑 Insertar datos de prueba** con los valores de ENUM válidos:
+   - `tipo`: 'NOVELA', 'COMIC', 'MANGA', 'REVISTA'
+   - `usuario.tipo`: 'CLIENTE', 'TRABAJADOR'
+   - `compra.estado`: 'PENDIENTE', 'COMPLETADO', 'CANCELADO'
+5. **🧪 Probar la aplicación** insertando libros con diferentes tipos
 
----
+Este enfoque **alinea perfectamente** con lo que el PDF del curso muestra y será lo que el profesor espera ver en el Hito 2. Es el camino más corto para tener un proyecto funcional y aprobado.
 
-### 7. Diferencias clave vs la versión "biblioteca"
-
-| Aspecto | Biblioteca (descartado) | Tienda (actual) |
-|---------|------------------------|-----------------|
-| **Relación Libro-Usuario** | préstamo (1 usuario + muchos libros temporalmente) | compra (1 usuario + muchas compras permanentes) |
-| **Tabla central** | PRESTAMO | COMPRA + LINEA_COMPRA |
-| **Stock** | No necesario o ilimitado | Crítico para e-commerce |
-| **Historial** | Préstamos activos/devueltos | Historial de todas las compras |
-| **Reserva** | Posible feature | Feature opcional / futuro |
-
----
-
-**Resumen:** Para tu Hito 2, enfócate en:
-1. ✅ Script SQL manual con tablas `USUARIO`, `LIBRO`, `COMPRA`, `LINEA_COMPRA`
-2. ✅ Entidades Java con JPA y herencia `SINGLE_TABLE`
-3. ✅ Relación `@ManyToMany` Libro-Autor
-4. ✅ Configuración Maven/Hibernate con `hbm2ddl.auto=update`
-
-Esto te dará una base sólida en persistencia relacional aplicada a una tienda real.
-
-¿Quieres que profundice en el diseño de la entidad `Compra` o en el mapping de alguna sub-clase de `Libro` en particular?
+¿Necesitas que te ayude a crear el archivo `hibernate.cfg.xml` con la configuración exacta para que reconozca los ENUMs, o tienes todo bajo control?
