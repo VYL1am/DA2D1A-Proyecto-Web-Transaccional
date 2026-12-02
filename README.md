@@ -5,72 +5,137 @@ TRABAJO ERNESTO IDEA PRINCIPAL
 
 BIBLIOTECA:
 
-CLASE USUARIO
+======================================================================
+1. JERARQUÍA DE LIBROS
+======================================================================
 
-NOMBRE
-CORREO ELEC
-DIRECCION
-FECHA NAC.
-CONTRASEÑA / POSIBLE AUTOMATIZACION
+Libro (abstracta)
+  - isbn: String
+  - nombre: String
+  - autor: String
+  - editorial: String
+  - sinopsis: String
+  - precio: int
+  - stock: int
+  - favorito: boolean
 
-TRABAJADOR
+Novela (hereda de Libro)
+  - edicion: String
+  - idiomaOriginal: String
 
-ID TRABAJADOR
+Historieta (abstracta, hereda de Libro)
+  - numeroVolumenes: int
 
-CLIENTE /REGISTRO
+Revista (hereda de Libro)
+  - tematica: String
+  - periodicidad: Periodicidad
 
-ID USUARIO/ BRINDADO
+Comic (hereda de Historieta)
+  - universo: Universo
 
-CLIENTE/lOGIN
+Manga (hereda de Historieta)
+  - generoManga: GeneroManga
 
-CORREO
-CONTRASEÑA
+----------------------------------------------------------------------
+Árbol de herencia:
 
-============================================================
+  Libro
+   |-- Novela
+   |-- Historieta
+   |     |-- Comic
+   |     `-- Manga
+   `-- Revista
 
-CLASE ABSTRACTA LIBRO
+======================================================================
+2. ENUMERACIONES
+======================================================================
 
-ISBN
-NOMBRE
-SINOPSIS
-AUTOR
-EDITORIAL
-GENERO
-FAVORITO
+<<enumeration>> Periodicidad
+  - SEMANAL
+  - QUINCENAL
+  - MENSUAL
+  - ANUAL
 
+<<enumeration>> Universo
+  - MARVEL
+  - DC
+  - INDEPENDIENTES
 
-CLASE LIBRO DE TEXTO
+<<enumeration>> GeneroManga
+  - ACCIÓN
+  - ISEKAI
+  - MECHA
+  - TERROR
+  - ROMANCE
 
-EDICION
+<<enumeration>> EstadoReserva
+  - PENDIENTE
+  - CANCELADA
+  - DISPONIBLE
+  - COMPLETADA
+  - CADUCADA
 
+======================================================================
+3. USUARIOS
+======================================================================
 
-CLASE HISTORIETA
+Cliente
+  - nombreCompleto: String
+  - correoElectronico: String
+  - telefono: String
+  - contraseña: String
+  - direccion: String
 
-EDICION ESPECIAL
+Empleado
+  - id: String
+  - contraseña: String
+  - nombreCompleto: String
 
-NUMERO DE VOLUMEN
+======================================================================
+4. CARRITO
+======================================================================
 
+Carrito
+  - fecha: Date
+  - lineaCarrito: HashMap<String, LineaCarrito>
 
-CLASE COMIC
+LineaCarrito
+  - libro: Cantidad
+  - cantidad: int
 
-UNIVERSO
+Relación: Carrito -> LineaCarrito
 
-CLASE MANGA
+======================================================================
+5. COMPRA
+======================================================================
 
-//GENERO DE MANGA
+Compra
+  - idCompra: String
+  - fecha: Date
+  - total: double
+  - estado: String
 
-CLASE REVISTA
+LineaCompra
+  - cantidad: int
+  - precioUnitario: double
 
-GENERO DE REVISTA
+Relación: Compra -> LineaCompra
 
+======================================================================
+6. RESERVA
+======================================================================
 
-==============================================================
+Reserva
+  - idReserva: String
+  - cliente: Cliente
+  - libro: Libro
+  - fechaReserva: Date
+  - fechaLimite: Date
+  - fechaDisponible: Date
+  - estado: EstadoReserva
 
+Relación: Reserva -> EstadoReserva
 
-CARRITO POR SESIONES(DENTRO TIENE COOKIES QUE LAS CARGA)
-
-
-===========================================================
 ===========================================================
 
 FUNCIONALES
