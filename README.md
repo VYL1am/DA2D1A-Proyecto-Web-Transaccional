@@ -1,56 +1,36 @@
 # DA2D1A-Proyecto Web Transaccional
 Trabajo grupal organizado por Ernesto
 
+E-COMMERCE LIBRERÍA EN LÍNEA
+
 TRABAJO ERNESTO IDEA PRINCIPAL
 
-BIBLIOTECA:
+---
 
 ## 1. Jerarquía de libros
 
 ### Libro *(abstracta)*
 
-| Atributo | Tipo |
+| Atributo | Tipo | Descripción |
+|---|---|---|
+| isbn | String | Identificador único |
+| nombre | String | Título del libro |
+| autor | String | Autor |
+| editorial | String | Editorial |
+| sinopsis | String | Descripción |
+| precio | double | Precio de venta |
+| stock | int | Stock disponible |
+| favorito | boolean | ¿Libro favorito? |
+
+### Sub-tipos de libro
+
+| Sub-clase | Atributos adicionales |
 |---|---|
-| isbn | String |
-| nombre | String |
-| autor | String |
-| editorial | String |
-| sinopsis | String |
-| precio | int |
-| stock | int |
-| favorito | boolean |
-
-### Novela *(hereda de Libro)*
-
-| Atributo | Tipo |
-|---|---|
-| edicion | String |
-| idiomaOriginal | String |
-
-### Historieta *(abstracta, hereda de Libro)*
-
-| Atributo | Tipo |
-|---|---|
-| numeroVolumenes | int |
-
-### Revista *(hereda de Libro)*
-
-| Atributo | Tipo |
-|---|---|
-| tematica | String |
-| periodicidad | Periodicidad |
-
-### Comic *(hereda de Historieta)*
-
-| Atributo | Tipo |
-|---|---|
-| universo | Universo |
-
-### Manga *(hereda de Historieta)*
-
-| Atributo | Tipo |
-|---|---|
-| generoManga | GeneroManga |
+| **Novela** | edicion, idiomaOriginal |
+| **Historieta** (abstracta) | numeroVolumenes |
+| **Comic** | universo (MARVEL, DC, INDEPENDIENTES) |
+| **Manga** | generoManga (ACCIÓN, ISEKAI, MECHA, TERROR, ROMANCE) |
+| **Revista** | tematica, periodicidad (SEMANAL, QUINCENAL, MENSUAL, ANUAL) |
 
 ### Árbol de herencia
 
@@ -62,6 +42,8 @@ Libro
 │   └── Manga
 └── Revista
 ```
+
+---
 
 ## 2. Enumeraciones
 
@@ -94,6 +76,8 @@ Libro
 - COMPLETADA
 - CADUCADA
 
+---
+
 ## 3. Usuarios
 
 ### Cliente
@@ -114,6 +98,8 @@ Libro
 | contraseña | String |
 | nombreCompleto | String |
 
+---
+
 ## 4. Carrito
 
 ### Carrito
@@ -121,16 +107,18 @@ Libro
 | Atributo | Tipo |
 |---|---|
 | fecha | Date |
-| lineaCarrito | HashMap\<String, LineaCarrito\> |
+| lineaCarrito | HashMap<String, LineaCarrito> |
 
 ### LineaCarrito
 
 | Atributo | Tipo |
 |---|---|
-| libro | Cantidad |
+| libro | Libro |
 | cantidad | int |
 
 **Relación:** Carrito → LineaCarrito
+
+---
 
 ## 5. Compra
 
@@ -141,7 +129,7 @@ Libro
 | idCompra | String |
 | fecha | Date |
 | total | double |
-| estado | String |
+| estado | String (PENDIENTE, COMPLETADO, CANCELADO) |
 
 ### LineaCompra
 
@@ -152,7 +140,9 @@ Libro
 
 **Relación:** Compra → LineaCompra
 
-## 6. Reserva
+---
+
+## 6. Reserva *(opcional / futuro)*
 
 ### Reserva
 
@@ -168,51 +158,35 @@ Libro
 
 **Relación:** Reserva → EstadoReserva
 
-===========================================================
+---
 
-FUNCIONALES
+## FUNCIONALIDADES
 
-CONSULTAR LISTADO DE LIBROS
+- CONSULTAR LISTADO DE LIBROS
+- DETALLES DEL LIBRO
+- FILTRAR POR CARACTERÍSTICAS
+- COMPRAR LIBROS
+- RESERVAR LIBROS
+- CREAR USUARIO PARA PODER COMPRAR
+- USUARIO PUEDE ELIMINAR SU CUENTA
+- GESTIÓN USUARIOS
+- LOS CLIENTES PODRÁN MODIFICAR SUS DATOS DE REGISTRO
+- LOS EMPLEADOS PODRÁN MODIFICAR EL LISTADO DE LIBROS
 
-DETALLES DEL LIBRO
+---
 
-FILTRAR POR CARACTERISTICAS
+## NO FUNCIONALIDADES
 
-COMPRAR LIBROS
+- GENERADOR CONTRASEÑAS AUTOMÁTICAS
+- CIFRADO DE CONTRASEÑAS CON HASH
 
-RESERVAR LIBROS
+TECNOLOGÍAS: JAVASCRIPT
 
-CREAR USUARIO PARA PODER COMPRAR
+---
 
-USUARIO PUEDE ELIMINAR SU CUENTA
+## DESIGNACION DE ROLES
 
-GESTIÓN USUARIOS
-
-LOS CLIENTES PODRÁN MODIFICAR SUS DATOS DE REGISTRO
-
-LOS EMPLEADOS PODRÁN MODIFICAR EL LISTADO DE LIBROS
-
-===========================================================
-===========================================================
-
-NO FUNCIONALES
-
-GENERADOR CONTRASEÑAS AUTOMATICAS
-
-CIFRADO DE CONTRASEÑAS CON HASH
-
-TECONLOGIAS   JAVASCRIPT
-
-===========================================================
-===========================================================
-
-
-DESIGNACION DE ROLES
-
-COORDINADOR : ALEJANDRO
-
-FRONTEND : FIORELA
-
-BACKEND : ALEJANDRO
-
-BASE DE DATOS : LIAM
+- COORDINADOR : ALEJANDRO
+- FRONTEND : FIORELA
+- BACKEND : ALEJANDRO
+- BASE DE DATOS : LIAM
