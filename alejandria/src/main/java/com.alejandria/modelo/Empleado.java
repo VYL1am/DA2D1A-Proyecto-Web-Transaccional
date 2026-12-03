@@ -17,7 +17,6 @@ public class Empleado {
     @Column(name = "correo_electronico", nullable = false, unique = true, length = 150)
     private String correoElectronico;
 
-    // Hash BCrypt
     @Column(nullable = false, length = 255)
     private String contrasena;
 

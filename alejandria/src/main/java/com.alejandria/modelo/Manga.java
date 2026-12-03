@@ -11,7 +11,12 @@ public class Manga extends Historieta {
     @Column(name = "genero_manga", nullable = false)
     private GeneroManga generoManga;
 
-    public GeneroManga getGeneroManga() { return generoManga; }
-    public void setGeneroManga(GeneroManga generoManga) { this.generoManga = generoManga; }
+    public GeneroManga getGeneroManga() {
+        return generoManga;
+    }
+
+    public void setGeneroManga(GeneroManga generoManga) {
+        this.generoManga = generoManga;
+    }
 
 }

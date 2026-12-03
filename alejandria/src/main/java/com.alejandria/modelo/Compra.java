@@ -16,7 +16,6 @@ public class Compra {
     @Column(name = "id_compra")
     private Long idCompra;
 
-    // Puede ser null si el cliente se dio de baja (ON DELETE SET NULL)
     @ManyToOne
     @JoinColumn(name = "id_cliente")
     private Cliente cliente;
@@ -25,13 +24,12 @@ public class Compra {
     private LocalDateTime fecha = LocalDateTime.now();
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal total = BigDecimal.ZERO;
+    private double total;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoCompra estado = EstadoCompra.COMPLETADA;
 
-    // Al guardar la compra se guardan también sus líneas
     @OneToMany(mappedBy = "compra", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LineaCompra> lineas = new ArrayList<>();
 
@@ -82,13 +80,4 @@ public class Compra {
     public void setLineas(List<LineaCompra> lineas) {
         this.lineas = lineas;
     }
-
-    /**
-     * Añade una línea a la compra y mantiene sincronizados los dos lados de la relación.
-     */
-    public void addLinea(LineaCompra linea) {
-        lineas.add(linea);
-        linea.setCompra(this);
-    }
-
 }

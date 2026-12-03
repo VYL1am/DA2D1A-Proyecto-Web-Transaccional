@@ -24,7 +24,6 @@ public class Reserva {
     @Column(name = "fecha_reserva", nullable = false)
     private LocalDateTime fechaReserva = LocalDateTime.now();
 
-    // Se rellena cuando el libro vuelve a tener stock
     @Column(name = "fecha_disponible")
     private LocalDateTime fechaDisponible;
 

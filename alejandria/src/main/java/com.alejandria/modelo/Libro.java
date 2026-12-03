@@ -35,7 +35,6 @@ public abstract class Libro {
     @Column(nullable = false)
     private boolean favorito;
 
-    // Ruta de la imagen de la portada
     @Column(length = 255)
     private String portada;
 

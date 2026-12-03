@@ -24,7 +24,6 @@ public class LineaCompra {
     @Column(nullable = false)
     private int cantidad;
 
-    // Precio del libro en el momento de la compra
     @Column(name = "precio_unitario", nullable = false, precision = 8, scale = 2)
     private BigDecimal precioUnitario;
 
