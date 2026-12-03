@@ -2,8 +2,6 @@ package com.alejandria.model;
 
 import jakarta.persistence.*;
 
-import java.math.BigDecimal;
-
 @Entity
 @Table(name = "linea_compra")
 public class LineaCompra {
@@ -13,19 +11,19 @@ public class LineaCompra {
     @Column(name = "id_linea")
     private Long idLinea;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_compra", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "id_compra")
     private Compra compra;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "isbn", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "isbn")
     private Libro libro;
 
     @Column(nullable = false)
     private int cantidad;
 
-    @Column(name = "precio_unitario", nullable = false, precision = 8, scale = 2)
-    private BigDecimal precioUnitario;
+    @Column(name = "precio_unitario", nullable = false)
+    private double precioUnitario;
 
     public Long getIdLinea() {
         return idLinea;
@@ -59,11 +57,11 @@ public class LineaCompra {
         this.cantidad = cantidad;
     }
 
-    public BigDecimal getPrecioUnitario() {
+    public double getPrecioUnitario() {
         return precioUnitario;
     }
 
-    public void setPrecioUnitario(BigDecimal precioUnitario) {
+    public void setPrecioUnitario(double precioUnitario) {
         this.precioUnitario = precioUnitario;
     }
 

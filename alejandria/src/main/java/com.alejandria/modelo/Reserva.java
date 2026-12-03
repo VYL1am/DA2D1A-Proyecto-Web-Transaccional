@@ -13,12 +13,12 @@ public class Reserva {
     @Column(name = "id_reserva")
     private Long idReserva;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_cliente", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "id_cliente")
     private Cliente cliente;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "isbn", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "isbn")
     private Libro libro;
 
     @Column(name = "fecha_reserva", nullable = false)

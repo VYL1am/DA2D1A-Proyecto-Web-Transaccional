@@ -14,7 +14,7 @@ public class Empleado {
     @Column(name = "nombre_completo", nullable = false, length = 100)
     private String nombreCompleto;
 
-    @Column(name = "correo_electronico", nullable = false, unique = true, length = 150)
+    @Column(name = "correo_electronico", nullable = false, length = 150)
     private String correoElectronico;
 
     @Column(nullable = false, length = 255)

@@ -2,8 +2,6 @@ package com.alejandria.model;
 
 import jakarta.persistence.*;
 
-import java.math.BigDecimal;
-
 @Entity
 @Table(name = "libro")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -23,11 +21,11 @@ public abstract class Libro {
     @Column(nullable = false, length = 100)
     private String editorial;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "sinopsis")
     private String sinopsis;
 
-    @Column(nullable = false, precision = 8, scale = 2)
-    private BigDecimal precio;
+    @Column(nullable = false)
+    private double precio;
 
     @Column(nullable = false)
     private int stock;
@@ -78,11 +76,11 @@ public abstract class Libro {
         this.sinopsis = sinopsis;
     }
 
-    public BigDecimal getPrecio() {
+    public double getPrecio() {
         return precio;
     }
 
-    public void setPrecio(BigDecimal precio) {
+    public void setPrecio(double precio) {
         this.precio = precio;
     }
 

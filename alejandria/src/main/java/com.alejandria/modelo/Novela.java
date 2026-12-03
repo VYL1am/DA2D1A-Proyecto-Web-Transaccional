@@ -28,5 +28,4 @@ public class Novela extends Libro {
     public void setIdiomaOriginal(String idiomaOriginal) {
         this.idiomaOriginal = idiomaOriginal;
     }
-
 }
