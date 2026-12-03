@@ -10,7 +10,6 @@ import java.util.List;
 @Table(name = "compra")
 public class Compra {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_compra")
