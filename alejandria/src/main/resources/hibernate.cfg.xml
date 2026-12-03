@@ -4,11 +4,23 @@
  <hibernate-configuration>
    <session-factory>
      <property name="connection.driver_class">org.mariadb.jdbc.Driver</property>
-    <property name="connection.url">jdbc:mariadb://localhost:3306/hibernate3</property>
+    <property name="connection.url">jdbc:mariadb://localhost:3306/alejandria</property>
      <property name="connection.username">root</property>
      <property name="connection.password">alumno</property>
      <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
      <property name="hibernate.show_sql">true</property>
+
+       <mapping class="com.alejandria.model.Libro"/>
+       <mapping class="com.alejandria.model.Novela"/>
+       <mapping class="com.alejandria.model.Revista"/>
+       <mapping class="com.alejandria.model.Historieta"/>
+       <mapping class="com.alejandria.model.Comic"/>
+       <mapping class="com.alejandria.model.Manga"/>
+       <mapping class="com.alejandria.model.Cliente"/>
+       <mapping class="com.alejandria.model.Empleado"/>
+       <mapping class="com.alejandria.model.Compra"/>
+       <mapping class="com.alejandria.model.LineaCompra"/>
+       <mapping class="com.alejandria.model.Reserva"/>
    </session-factory>
  </hibernate-configuration>
  
