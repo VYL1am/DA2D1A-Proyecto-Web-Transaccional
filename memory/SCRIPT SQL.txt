@@ -1,0 +1,108 @@
+DROP DATABASE IF EXISTS alejandria;
+CREATE DATABASE alejandria;
+USE alejandria;
+
+CREATE TABLE cliente (
+    id_cliente INT NOT NULL AUTO_INCREMENT,
+    nombre_completo VARCHAR(100) NOT NULL,
+    correo_electronico VARCHAR(150) NOT NULL UNIQUE,
+    telefono VARCHAR(20),
+    contrasena VARCHAR(255) NOT NULL,
+    direccion VARCHAR(255),
+    PRIMARY KEY (id_cliente)
+);
+
+CREATE TABLE empleado (
+    id_empleado INT NOT NULL AUTO_INCREMENT,
+    nombre_completo VARCHAR(100) NOT NULL,
+    correo_electronico VARCHAR(150) NOT NULL UNIQUE,
+    contrasena VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id_empleado)
+);
+
+CREATE TABLE libro (
+    isbn VARCHAR(20) NOT NULL,
+    tipo ENUM('NOVELA','COMIC','MANGA','REVISTA') NOT NULL,
+    nombre VARCHAR(200) NOT NULL,
+    autor VARCHAR(150) NOT NULL,
+    editorial VARCHAR(100) NOT NULL,
+    sinopsis TEXT,
+    precio DECIMAL(8,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    favorito BOOLEAN NOT NULL DEFAULT FALSE,
+    portada VARCHAR(255),
+    PRIMARY KEY (isbn),
+    CHECK (stock >= 0)
+);
+
+CREATE TABLE novela (
+    isbn VARCHAR(20) NOT NULL,
+    edicion VARCHAR(50),
+    idioma_original VARCHAR(50) NOT NULL,
+    PRIMARY KEY (isbn),
+    FOREIGN KEY (isbn) REFERENCES libro (isbn) ON DELETE CASCADE
+);
+
+CREATE TABLE revista (
+    isbn VARCHAR(20) NOT NULL,
+    tematica VARCHAR(100) NOT NULL,
+    periodicidad ENUM('SEMANAL','QUINCENAL','MENSUAL','ANUAL') NOT NULL,
+    PRIMARY KEY (isbn),
+    FOREIGN KEY (isbn) REFERENCES libro (isbn) ON DELETE CASCADE
+);
+
+CREATE TABLE historieta (
+    isbn VARCHAR(20) NOT NULL,
+    numero_volumenes INT NOT NULL,
+    PRIMARY KEY (isbn),
+    FOREIGN KEY (isbn) REFERENCES libro (isbn) ON DELETE CASCADE
+);
+
+CREATE TABLE comic (
+    isbn VARCHAR(20) NOT NULL,
+    universo ENUM('MARVEL','DC','INDEPENDIENTES') NOT NULL,
+    PRIMARY KEY (isbn),
+    FOREIGN KEY (isbn) REFERENCES historieta (isbn) ON DELETE CASCADE
+);
+
+CREATE TABLE manga (
+    isbn VARCHAR(20) NOT NULL,
+    genero_manga ENUM('ACCION','ISEKAI','MECHA','TERROR','ROMANCE') NOT NULL,
+    PRIMARY KEY (isbn),
+    FOREIGN KEY (isbn) REFERENCES historieta (isbn) ON DELETE CASCADE
+);
+
+CREATE TABLE compra (
+    id_compra INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total DECIMAL(10,2) NOT NULL,
+    estado ENUM('COMPLETADA','CANCELADA') NOT NULL DEFAULT 'COMPLETADA',
+    PRIMARY KEY (id_compra),
+    FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente) ON DELETE SET NULL
+);
+
+CREATE TABLE linea_compra (
+    id_linea INT NOT NULL AUTO_INCREMENT,
+    id_compra INT NOT NULL,
+    isbn VARCHAR(20) NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(8,2) NOT NULL,
+    PRIMARY KEY (id_linea),
+    UNIQUE (id_compra, isbn),
+    FOREIGN KEY (id_compra) REFERENCES compra (id_compra) ON DELETE CASCADE,
+    FOREIGN KEY (isbn) REFERENCES libro (isbn)
+);
+
+CREATE TABLE reserva (
+    id_reserva INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT NOT NULL,
+    isbn VARCHAR(20) NOT NULL,
+    fecha_reserva DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_disponible DATETIME,
+    fecha_limite DATETIME,
+    estado ENUM('PENDIENTE','DISPONIBLE','COMPLETADA','CANCELADA','CADUCADA') NOT NULL DEFAULT 'PENDIENTE',
+    PRIMARY KEY (id_reserva),
+    FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente) ON DELETE CASCADE,
+    FOREIGN KEY (isbn) REFERENCES libro (isbn) ON DELETE CASCADE
+);
